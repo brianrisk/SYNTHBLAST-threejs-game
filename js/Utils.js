@@ -12,7 +12,11 @@ export function find_angle(A, B, C) {
     let AB = distance(A,B);
     let BC = distance(B,C);
     let AC = distance(A,C);
-    return Math.acos((BC * BC + AB * AB - AC * AC) / (2 * BC * AB));
+    let denominator = 2 * BC * AB;
+    if (denominator === 0) return 0;
+    let cosValue = (BC * BC + AB * AB - AC * AC) / denominator;
+    cosValue = Math.max(-1, Math.min(1, cosValue));
+    return Math.acos(cosValue);
 }
 
 export function distance(A, B) {

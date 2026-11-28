@@ -20,10 +20,14 @@ class LabeledProgressBar {
 
         this.labelText = new PIXI.Text({text: label, style: labelStyle});
 
+        let labelWidth = (this.labelText && !isNaN(this.labelText.width) && this.labelText.width > 0)
+            ? this.labelText.width
+            : (label ? label.length * 7 : 40);
+
         let bkgnd = new PIXI.Graphics();
         let padding = 3;
         bkgnd.alpha = 1;
-        bkgnd.rect(x - (padding + this.labelText.width + 5), y, width + (padding + this.labelText.width + 5), height).fill(0x000000);
+        bkgnd.rect(x - (padding + labelWidth + 5), y, width + (padding + labelWidth + 5), height).fill(0x000000);
         stage.addChild(bkgnd);
 
         this.progressBar = new ProgressBar(
@@ -35,7 +39,7 @@ class LabeledProgressBar {
             color);
 
 
-        this.labelText.position.set(x - this.labelText.width - 5, y);
+        this.labelText.position.set(x - labelWidth - 5, y);
         stage.addChild(this.labelText);
 
 
