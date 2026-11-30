@@ -249,11 +249,14 @@
             for (let audio of Object.values(sounds)) {
                 let playPromise = audio.play();
                 if (playPromise !== undefined) {
-                    playPromise.then(() => {
-                        audio.pause();
-                        audio.currentTime = 0;
-                    }).catch(() => {});
+                    playPromise.catch((error) => {
+                        if (error.name !== 'AbortError') {
+                            console.error('Sound initialization failed:', error);
+                        }
+                    });
                 }
+                audio.pause();
+                audio.currentTime = 0;
             }
             soundsLoaded = true;
         }
