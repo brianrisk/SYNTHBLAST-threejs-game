@@ -247,7 +247,14 @@
         }
         if (sounds && !soundsLoaded) {
             for (let audio of Object.values(sounds)) {
-                audio.play();
+                let playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch((error) => {
+                        if (error.name !== 'AbortError') {
+                            console.error('Sound initialization failed:', error);
+                        }
+                    });
+                }
                 audio.pause();
                 audio.currentTime = 0;
             }
@@ -260,10 +267,16 @@
                 let buffer = .4;
                 if (this.currentTime > this.duration - buffer) {
                     this.currentTime = 0;
-                    this.play();
+                    let playPromise = this.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => {});
+                    }
                 }
             }, false);
-            songs.motel_bedroom.play();
+            let songPromise = songs.motel_bedroom.play();
+            if (songPromise !== undefined) {
+                songPromise.catch(() => {});
+            }
             songs.isSongPlaying = true;
         }
     }
