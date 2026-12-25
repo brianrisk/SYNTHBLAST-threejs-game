@@ -219,19 +219,28 @@ class LevelScreen extends Screen {
         }
     }
 
-    down(event) {
+    ready() {
+        return Date.now() - this.game.levelChangeTime >= 1000;
+    }
+
+    launch() {
         if (this.game.isOver()) {
             this.uiCallbacks.newGame();
             return;
         }
-        // making us pause a second at the beginning of a level
-        if (((new Date()).getTime() - this.game.levelChangeTime) < 1000) return;
+        if (!this.ready()) return false;
         if (!this.game.level.hasStarted) {
             this.sounds.launch.currentTime = 0;
             this.sounds.launch.volume = 0.5;
             this.sounds.launch.play();
         }
         this.game.level.hasStarted = true;
+        if (this.instructionText?.parent) this.pixiStage.removeChild(this.instructionText);
+        return true;
+    }
+
+    down(event) {
+        if (!this.launch()) return;
         // only be responsive when "inPlay"
         if (!(this.game.level.inPlay  && this.game.hero.isAlive())) return;
         for (let i = 0; i < event.touches.length; i++) {
@@ -309,7 +318,7 @@ class LevelScreen extends Screen {
             return;
         }
         // making us pause a second at the beginning of a level
-        if (((new Date()).getTime() - this.game.levelChangeTime) < 1000) return;
+        if (!this.ready()) return;
         if (!this.game.level.hasStarted) {
             this.sounds.launch.currentTime = 0;
             this.sounds.launch.volume = 0.5;

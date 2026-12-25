@@ -31,10 +31,48 @@
             -webkit-tap-highlight-color: rgba(255, 255, 255, 0); /* mobile webkit */
         }
 
+        #phone {
+            position: fixed;
+            z-index: 2;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 66%;
+            text-align: center;
+            font: bold 15px/1.4 monospace;
+            color: #9ff;
+        }
+        #phone button {
+            font: inherit;
+            color: inherit;
+            background: #480048;
+            border: 1px solid #9ff;
+            padding: 7px 12px;
+            cursor: pointer;
+        }
+        #phone button:hover, #phone button:focus { background: #810081; }
+        #phone.open, #phone.paired { background: #080010ee; padding: 8px; }
+        #phone.open {
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(330px, 85vw);
+            max-height: 88vh;
+            overflow: auto;
+            border: 1px solid #f0f;
+        }
+        #phone.open span { display: block; margin: 8px; }
+        #phone img { width: min(240px, 70vw); padding: 12px; background: white; }
+        #phone.paired { top: 0; width: max-content; max-width: 48vw; font-size: 13px; }
+        #phone.paired span { overflow-wrap: anywhere; }
     </style>
     <!--    <script data-ad-client="ca-pub-0228360753064464" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>-->
 </head>
 <body>
+<div id="phone" hidden>
+    <img alt="Scan to pair" hidden>
+    <span role="status"></span>
+    <button>Phone</button>
+    <button hidden>End</button>
+</div>
 <script type="module">
 
     import * as THREE from "three";
@@ -43,6 +81,7 @@
     import Game from "./js/classes/Game.js";
     import LevelScreen from "./js/classes/ui/LevelScreen.js";
     import MenuScreen from "./js/classes/ui/MenuScreen.js";
+    import phoneControls from "./js/phone.js";
 
     // The state we will save and load
     // when making a purchase, this state is sent to the servers,
@@ -120,6 +159,9 @@
     let stats = new Stats();
     stats.showPanel(0); // 0: fps, 1: ms, 2: mb, 3+: custom
     document.body.appendChild(stats.dom);
+
+    const updatePhone = phoneControls(document.getElementById("phone"),
+        () => activeScreen === menuScreen ? null : levelUi, pressPlay);
 
     init().then(animate);
 
@@ -213,6 +255,7 @@
 
     function render2d() {
         activeScreen.render();
+        updatePhone();
     }
 
     function pressPlay() {
