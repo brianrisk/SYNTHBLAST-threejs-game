@@ -72,7 +72,8 @@ class Hero {
         this.scene = scene;
         this.camera = camera;
         this.isFirstPerson = true;
-        this.isShooting = false;
+        this.localFire = false;
+        this.setPhone();
         this.camera.position.z = this.bottomZ;
         this.camera.position.x = this.originalX;
         this.camera.position.y = this.originalY;
@@ -222,6 +223,19 @@ class Hero {
         this.object.position.add(this.moveInc);
     }
 
+    // Keyboard/touch owns each active axis. Releasing either source preserves the other.
+    get speed() { return this.localSpeed || this.phoneSpeed || 0; }
+    set speed(value) { this.localSpeed = value; }
+    get turnSpeed() { return this.localTurn || this.phoneTurn || 0; }
+    set turnSpeed(value) { this.localTurn = value; }
+
+    setPhone(x = 0, y = 0, fire = false) {
+        this.phoneSpeed = -y * this.maxSpeed;
+        this.phoneTurn = -x * this.maxRotationSpeed;
+        this.phoneFire = fire;
+        this.updateFire();
+    }
+
     turnLeft() {
         this.turnSpeed = this.maxRotationSpeed;
     }
@@ -279,15 +293,23 @@ class Hero {
     }
 
     startShooting() {
-        if (this.isShooting) return;
-        this.isShooting = true;
+        this.localFire = true;
+        this.updateFire();
+    }
+
+    updateFire() {
+        const firing = this.localFire || this.phoneFire;
+        if (this.isShooting === firing) return;
+        this.isShooting = firing;
+        if (!firing) return;
         if (!this.infiniteAmmo && this.ammo <= 0) {
             this.gun.playEmpty();
         }
     }
 
     stopShooting() {
-        this.isShooting = false;
+        this.localFire = false;
+        this.updateFire();
     }
 
     isAlive() {
